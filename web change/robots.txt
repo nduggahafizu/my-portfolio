@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://unrulymovies.netlify.app/sitemap.xml
+
+# This is a legitimate movie information website
+# We do not host or distribute copyrighted content
+# All data is sourced from TMDB API

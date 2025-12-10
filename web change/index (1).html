@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Discover and explore movies and TV shows. Get ratings, reviews, and information about your favorite entertainment.">
+    <meta name="keywords" content="movies, tv shows, reviews, ratings, entertainment">
+    <meta name="author" content="Unruly Movies">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="google-adsense-account" content="ca-pub-1904736753681797">
+    
+    <!-- Security Meta Tags -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://api.themoviedb.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://image.tmdb.org data:; connect-src 'self' https://api.themoviedb.org;">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+    
+    <title>Unruly Movies - Discover Movies & TV Shows</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #e50914;
+            --secondary-color: #141414;
+            --text-color: #ffffff;
+            --card-bg: #1f1f1f;
+            --hover-color: #2f2f2f;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        header {
+            background: rgba(20, 20, 20, 0.95);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .search-container {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 2rem;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--card-bg);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            color: var(--text-color);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: var(--secondary-color);
+        }
+
+        .info-badge {
+            background: #28a745;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: linear-gradient(135deg, rgba(229, 9, 20, 0.1) 0%, rgba(20, 20, 20, 0.5) 100%);
+            border-radius: 16px;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #e50914 0%, #ff6b6b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #aaa;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin: 2rem 0 1.5rem;
+            color: var(--text-color);
+            border-left: 4px solid var(--primary-color);
+            padding-left: 1rem;
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .movie-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 24px rgba(229, 9, 20, 0.3);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #2f2f2f 0%, #1f1f1f 100%);
+        }
+
+        .movie-info {
+            padding: 1rem;
+        }
+
+        .movie-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .movie-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            color: #ffd700;
+            font-weight: 600;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.2rem;
+            color: #aaa;
+        }
+
+        .disclaimer {
+            background: rgba(255, 193, 7, 0.1);
+            border: 2px solid #ffc107;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .disclaimer h3 {
+            color: #ffc107;
+            margin-bottom: 0.5rem;
+        }
+
+        footer {
+            background: var(--secondary-color);
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+            border-top: 2px solid var(--primary-color);
+        }
+
+        footer p {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .search-container {
+                margin: 1rem 0;
+            }
+
+            nav {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="/" class="logo">
+                <span>🎬</span>
+                <span>Unruly Movies</span>
+            </a>
+            <div class="search-container">
+                <input type="search" class="search-box" id="searchInput" placeholder="Search movies and TV shows...">
+            </div>
+            <div class="info-badge">INFO ONLY</div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Discover Amazing Movies & TV Shows</h1>
+            <p>Explore ratings, reviews, and information about your favorite entertainment. All data powered by The Movie Database (TMDB).</p>
+        </section>
+
+        <div class="disclaimer">
+            <h3>⚠️ Information & Reviews Only</h3>
+            <p>This website provides movie and TV show information, ratings, and reviews. We do not host, stream, or distribute any copyrighted content. All content is legally sourced from TMDB API.</p>
+        </div>
+
+        <section>
+            <h2 class="section-title">Trending Movies</h2>
+            <div id="trendingMovies" class="movies-grid">
+                <div class="loading">Loading trending movies...</div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">Popular TV Shows</h2>
+            <div id="popularTV" class="movies-grid">
+                <div class="loading">Loading popular TV shows...</div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">Search Results</h2>
+            <div id="searchResults" class="movies-grid" style="display: none;">
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Unruly Movies - Information & Reviews Platform</p>
+        <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+        <p>All movie and TV show data provided by <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" style="color: #e50914;">The Movie Database (TMDB)</a></p>
+    </footer>
+
+    <script>
+        // TMDB API Configuration (Free API - requires registration at themoviedb.org)
+        const API_KEY = '7713c910b9503a1da0d0e6e448bf890e'; // Users need to get their own free API key
+        const BASE_URL = 'https://api.themoviedb.org/3';
+        const IMG_BASE_URL = 'https://image.tmdb.org/t/p/w500';
+
+        // Fetch trending movies
+        async function fetchTrendingMovies() {
+            try {
+                const response = await fetch(`${BASE_URL}/trending/movie/week?api_key=${API_KEY}`);
+                const data = await response.json();
+                displayMovies(data.results.slice(0, 12), 'trendingMovies');
+            } catch (error) {
+                document.getElementById('trendingMovies').innerHTML = '<div class="loading">Unable to load movies. Please add your TMDB API key.</div>';
+            }
+        }
+
+        // Fetch popular TV shows
+        async function fetchPopularTV() {
+            try {
+                const response = await fetch(`${BASE_URL}/tv/popular?api_key=${API_KEY}`);
+                const data = await response.json();
+                displayMovies(data.results.slice(0, 12), 'popularTV', true);
+            } catch (error) {
+                document.getElementById('popularTV').innerHTML = '<div class="loading">Unable to load TV shows. Please add your TMDB API key.</div>';
+            }
+        }
+
+        // Search functionality
+        let searchTimeout;
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            const query = e.target.value.trim();
+            
+            if (query.length < 2) {
+                document.getElementById('searchResults').style.display = 'none';
+                return;
+            }
+
+            searchTimeout = setTimeout(() => searchContent(query), 500);
+        });
+
+        async function searchContent(query) {
+            try {
+                const response = await fetch(`${BASE_URL}/search/multi?api_key=${API_KEY}&query=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                const resultsDiv = document.getElementById('searchResults');
+                
+                if (data.results.length > 0) {
+                    resultsDiv.style.display = 'grid';
+                    displayMovies(data.results.slice(0, 12), 'searchResults', false);
+                } else {
+                    resultsDiv.style.display = 'block';
+                    resultsDiv.innerHTML = '<div class="loading">No results found</div>';
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+            }
+        }
+
+        // Display movies/TV shows
+        function displayMovies(items, containerId, isTV = false) {
+            const container = document.getElementById(containerId);
+            
+            if (items.length === 0) {
+                container.innerHTML = '<div class="loading">No content available</div>';
+                return;
+            }
+
+            container.innerHTML = items.map(item => {
+                const title = item.title || item.name;
+                const date = item.release_date || item.first_air_date || 'N/A';
+                const year = date !== 'N/A' ? new Date(date).getFullYear() : 'N/A';
+                const rating = item.vote_average ? item.vote_average.toFixed(1) : 'N/A';
+                const posterPath = item.poster_path 
+                    ? `${IMG_BASE_URL}${item.poster_path}` 
+                    : 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300"><rect fill="%231f1f1f" width="200" height="300"/><text x="50%" y="50%" fill="%23666" text-anchor="middle" dy=".3em" font-size="20">No Image</text></svg>';
+
+                return `
+                    <div class="movie-card" onclick="openTMDB('${item.media_type || (isTV ? 'tv' : 'movie')}', ${item.id})">
+                        <img src="${posterPath}" alt="${title}" class="movie-poster" loading="lazy">
+                        <div class="movie-info">
+                            <div class="movie-title" title="${title}">${title}</div>
+                            <div class="movie-meta">
+                                <span>${year}</span>
+                                <span class="rating">⭐ ${rating}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Open TMDB page for more info
+        function openTMDB(type, id) {
+            window.open(`https://www.themoviedb.org/${type}/${id}`, '_blank', 'noopener,noreferrer');
+        }
+
+        // Initialize
+        if (API_KEY !== 'YOUR_TMDB_API_KEY_HERE') {
+            fetchTrendingMovies();
+            fetchPopularTV();
+        } else {
+            document.getElementById('trendingMovies').innerHTML = '<div class="loading">⚠️ Please add your TMDB API key to enable content. Get a free key at <a href="https://www.themoviedb.org/settings/api" target="_blank" style="color: #e50914;">themoviedb.org</a></div>';
+            document.getElementById('popularTV').innerHTML = '<div class="loading">⚠️ Please add your TMDB API key to enable content.</div>';
+        }
+    </script>
+</body>
+</html>
